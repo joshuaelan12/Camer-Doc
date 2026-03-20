@@ -18,6 +18,7 @@ import {
   Newspaper,
   History,
   Pill,
+  Bot
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -26,6 +27,7 @@ const navItems: NavItem[] = [
   { href: "/patient/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patient/find-a-doctor", label: "Find a Doctor", icon: Stethoscope, match: "/patient/find-a-doctor" },
   { href: "/patient/appointments", label: "Appointments", icon: Calendar, match: "/patient/appointments" },
+  { href: "/patient/health-assistant", label: "AI Assistant", icon: Bot, match: "/patient/health-assistant" },
   { href: "/patient/prescription-interpreter", label: "Prescription AI", icon: Pill, match: "/patient/prescription-interpreter" },
   { href: "/patient/activity", label: "Activity Log", icon: History, match: "/patient/activity" },
   { href: "/patient/news", label: "News & Updates", icon: Newspaper, match: "/patient/news" },
@@ -148,28 +150,14 @@ export default function PatientDashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Last Checkup</CardTitle>
-            <History className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">AI Health Assistant</CardTitle>
+            <Bot className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-             {loading ? (
-                <div className="space-y-2">
-                    <Skeleton className="h-8 w-4/5" />
-                    <Skeleton className="h-4 w-3/5" />
-                </div>
-            ) : lastCheckup ? (
-              <>
-                <div className="text-2xl font-bold">Dr. {lastCheckup.doctor?.fullName}</div>
-                <p className="text-xs text-muted-foreground">
-                    On {lastCheckup.startTime.toDate().toLocaleDateString()}
-                </p>
-              </>
-            ) : (
-                 <>
-                    <div className="text-2xl font-bold">No history</div>
-                    <p className="text-xs text-muted-foreground">Your past consultations will appear here</p>
-                </>
-            )}
+             <div className="text-2xl font-bold">Available 24/7</div>
+             <p className="text-xs text-muted-foreground">
+                <Link href="/patient/health-assistant" className="text-primary hover:underline">Start a chat</Link>
+             </p>
           </CardContent>
         </Card>
       </div>
