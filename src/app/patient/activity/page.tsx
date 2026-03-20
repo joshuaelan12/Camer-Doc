@@ -20,6 +20,7 @@ import {
   User,
   Newspaper,
   History,
+  Pill,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -27,6 +28,7 @@ const navItems: NavItem[] = [
   { href: "/patient/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patient/find-a-doctor", label: "Find a Doctor", icon: Stethoscope, match: "/patient/find-a-doctor" },
   { href: "/patient/appointments", label: "Appointments", icon: Calendar, match: "/patient/appointments" },
+  { href: "/patient/prescription-interpreter", label: "Prescription AI", icon: Pill, match: "/patient/prescription-interpreter" },
   { href: "/patient/activity", label: "Activity Log", icon: History, match: "/patient/activity" },
   { href: "/patient/news", label: "News & Updates", icon: Newspaper, match: "/patient/news" },
   { href: "/patient/profile", label: "Profile", icon: User, match: "/patient/profile" },
@@ -46,10 +48,18 @@ type SymptomCheck = {
   createdAt: Timestamp;
 };
 
+type PrescriptionInterpretation = {
+  id: string;
+  medications: any[];
+  summary: string;
+  createdAt: Timestamp;
+};
+
 export default function PatientActivityPage() {
   const { userData } = useAuth();
   const [pastAppointments, setPastAppointments] = useState<EnrichedAppointment[]>([]);
   const [symptomChecks, setSymptomChecks] = useState<SymptomCheck[]>([]);
+  const [prescriptions, setPrescriptions] = useState<PrescriptionInterpretation[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -59,11 +69,12 @@ export default function PatientActivityPage() {
     }
 
     setLoading(true);
-    let appointmentsLoaded = false;
-    let checksLoaded = false;
+    let loadedCount = 0;
+    const totalToLoad = 3;
 
     const checkLoading = () => {
-      if (appointmentsLoaded && checksLoaded) {
+      loadedCount++;
+      if (loadedCount === totalToLoad) {
         setLoading(false);
       }
     };
@@ -90,12 +101,7 @@ export default function PatientActivityPage() {
       });
       const resolvedAppointments = await Promise.all(appointmentsPromises);
       setPastAppointments(resolvedAppointments.sort((a,b) => b.startTime.toMillis() - a.startTime.toMillis()));
-      appointmentsLoaded = true;
       checkLoading();
-    }, () => {
-        // Handle error case for this listener
-        appointmentsLoaded = true;
-        checkLoading();
     });
 
     // Fetch symptom checks
@@ -106,17 +112,24 @@ export default function PatientActivityPage() {
     const unsubChecks = onSnapshot(checksQuery, (snapshot) => {
         const checks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SymptomCheck));
         setSymptomChecks(checks.sort((a,b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
-        checksLoaded = true;
         checkLoading();
-    }, () => {
-        // Handle error case for this listener
-        checksLoaded = true;
-        checkLoading();
+    });
+
+    // Fetch prescriptions
+    const presQuery = query(
+      collection(db, "prescriptionInterpretations"),
+      where("userId", "==", userData.uid)
+    );
+    const unsubPres = onSnapshot(presQuery, (snapshot) => {
+      const pres = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PrescriptionInterpretation));
+      setPrescriptions(pres.sort((a,b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
+      checkLoading();
     });
 
     return () => {
       unsubAppointments();
       unsubChecks();
+      unsubPres();
     }
   }, [userData]);
 
@@ -128,9 +141,10 @@ export default function PatientActivityPage() {
       </div>
 
        <Tabs defaultValue="consultations" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 max-w-lg">
-          <TabsTrigger value="consultations"><Stethoscope className="mr-2" />Consultation History</TabsTrigger>
-          <TabsTrigger value="symptom-checks"><FileClock className="mr-2" />Symptom Check History</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 max-w-2xl">
+          <TabsTrigger value="consultations"><Stethoscope className="mr-2" />Consultations</TabsTrigger>
+          <TabsTrigger value="symptom-checks"><FileClock className="mr-2" />Symptom Checks</TabsTrigger>
+          <TabsTrigger value="prescriptions"><Pill className="mr-2" />Prescriptions</TabsTrigger>
         </TabsList>
 
         <TabsContent value="consultations">
@@ -198,6 +212,45 @@ export default function PatientActivityPage() {
                 <Card className="mt-4">
                     <CardContent className="pt-6 text-center text-muted-foreground">
                         <p>You have no symptom check history.</p>
+                    </CardContent>
+                </Card>
+            )}
+        </TabsContent>
+
+        <TabsContent value="prescriptions">
+             {loading ? (
+                <div className="flex justify-center items-center h-48">
+                    <Loader2 className="animate-spin text-primary" />
+                </div>
+             ) : prescriptions.length > 0 ? (
+                <div className="space-y-4 mt-4">
+                    {prescriptions.map((pres) => (
+                        <Card key={pres.id}>
+                            <CardHeader>
+                                <CardTitle className="text-lg">Prescription AI on {pres.createdAt.toDate().toLocaleDateString()}</CardTitle>
+                                <CardDescription>Medications Found: {pres.medications.length}</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="space-y-2">
+                                  {pres.medications.map((m, i) => (
+                                    <div key={i} className="text-sm p-2 bg-muted rounded flex items-center gap-2">
+                                      <Pill className="h-3 w-3 text-primary" />
+                                      <span className="font-semibold">{m.name}</span> - {m.dosage} ({m.frequency})
+                                    </div>
+                                  ))}
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-sm">Summary</h4>
+                                    <p className="text-muted-foreground text-sm italic">{pres.summary}</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            ) : (
+                <Card className="mt-4">
+                    <CardContent className="pt-6 text-center text-muted-foreground">
+                        <p>You have no prescription history.</p>
                     </CardContent>
                 </Card>
             )}

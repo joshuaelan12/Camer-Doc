@@ -1,0 +1,62 @@
+
+{
+  "entities": {
+    "UserData": {
+      "title": "User Data",
+      "description": "User profile information for patients, doctors, and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["patient", "doctor", "admin"] },
+        "specialization": { "type": "string" },
+        "hospitalAffiliation": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "phone": { "type": "string" },
+        "dateOfBirth": { "type": "string", "format": "date" },
+        "gender": { "type": "string" },
+        "location": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role"]
+    },
+    "PrescriptionInterpretation": {
+      "title": "Prescription Interpretation",
+      "description": "AI-generated interpretation of a medical prescription.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "rawText": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "medications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "dosage": { "type": "string" },
+              "frequency": { "type": "string" },
+              "instructions": { "type": "string" }
+            }
+          }
+        },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserData",
+      "description": "Collection of user profiles."
+    },
+    "/prescriptionInterpretations/{interpretationId}": {
+      "schema": "PrescriptionInterpretation",
+      "description": "Collection of AI prescription interpretations."
+    }
+  }
+}

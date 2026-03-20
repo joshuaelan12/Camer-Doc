@@ -91,7 +91,7 @@ export default function DashboardLayout({
         <SidebarFooter>
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="w-full justify-start gap-2 p-2 h-auto">
+              <Button variant="ghost" className="w-full justify-start gap-2 p-2 h-auto text-sidebar-foreground">
                  <Avatar className="h-8 w-8">
                   {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={currentUserName} data-ai-hint={userAvatar.imageHint}/>}
                   <AvatarFallback>{currentUserName.charAt(0)}</AvatarFallback>
