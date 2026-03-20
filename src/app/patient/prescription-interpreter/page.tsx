@@ -1,4 +1,6 @@
 
+"use client";
+
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PrescriptionForm } from "./PrescriptionForm";
 import type { NavItem } from "@/types";
