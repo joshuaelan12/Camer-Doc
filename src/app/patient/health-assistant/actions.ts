@@ -1,11 +1,10 @@
-
 'use server';
 
-import { healthAssistant, type HealthAssistantInput } from "@/ai/flows/health-assistant";
+import { healthAssistant, type HealthAssistantOutput } from "@/ai/flows/health-assistant";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
-export async function sendMessageToAssistant(userId: string, message: string, history: any[]) {
+export async function sendMessageToAssistant(userId: string, message: string, history: any[]): Promise<HealthAssistantOutput> {
   if (!message.trim()) {
     throw new Error("Message cannot be empty.");
   }
@@ -13,11 +12,12 @@ export async function sendMessageToAssistant(userId: string, message: string, hi
   try {
     const response = await healthAssistant({ message, history });
 
-    // Optional: Log the interaction for the user's history
+    // Log the interaction for the user's history
     await addDoc(collection(db, "aiAssistantLogs"), {
       userId,
       userMessage: message,
-      aiResponse: response,
+      aiResponse: response.text,
+      isEmergency: response.isEmergency,
       createdAt: serverTimestamp(),
     });
 

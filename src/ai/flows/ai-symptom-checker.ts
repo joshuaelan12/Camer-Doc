@@ -2,7 +2,8 @@
 /**
  * @fileOverview This file defines a Genkit flow for an AI-powered symptom checker.
  *
- * The flow takes a list of symptoms as input and returns a list of potential causes and recommendations.
+ * The flow takes a list of symptoms as input and returns potential causes, recommendations, 
+ * and an emergency risk flag.
  *
  * @file         src/ai/flows/ai-symptom-checker.ts
  * @exports    aiSymptomChecker - The function to run the AI symptom checker flow.
@@ -27,6 +28,9 @@ const AISymptomCheckerOutputSchema = z.object({
   recommendations: z
     .string()
     .describe('Recommendations for the patient based on the symptoms.'),
+  isEmergency: z
+    .boolean()
+    .describe('Whether the symptoms indicate a potential medical emergency (e.g., chest pain, breathing difficulty).'),
 });
 export type AISymptomCheckerOutput = z.infer<typeof AISymptomCheckerOutputSchema>;
 
@@ -40,11 +44,24 @@ const prompt = ai.definePrompt({
   output: {schema: AISymptomCheckerOutputSchema},
   prompt: `You are an AI-powered symptom checker. A patient will provide a list of symptoms, and you will provide potential causes and recommendations.
 
+CRITICAL: You must detect if the symptoms constitute a medical emergency. 
+Emergency "Red Flags" include:
+- Chest pain or pressure
+- Difficulty breathing or severe shortness of breath
+- Sudden confusion or loss of consciousness
+- Severe bleeding
+- Signs of stroke (facial drooping, arm weakness, speech difficulty)
+- Severe allergic reactions
+
+If any of these are detected, set isEmergency to true.
+
 Symptoms: {{{symptoms}}}
 
 Potential Causes:
 
-Recommendations: `,
+Recommendations: 
+
+isEmergency: `,
 });
 
 const aiSymptomCheckerFlow = ai.defineFlow(

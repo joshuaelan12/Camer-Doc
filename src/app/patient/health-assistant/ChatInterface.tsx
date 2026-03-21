@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, useTransition } from 'react';
@@ -7,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Bot, Send, User, Loader2, Sparkles, AlertCircle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Bot, Send, User, Loader2, Sparkles, AlertCircle, PhoneCall, TriangleAlert } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { sendMessageToAssistant } from './actions';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 type Message = {
   role: 'user' | 'model';
   content: string;
+  isEmergency?: boolean;
 };
 
 export function ChatInterface() {
@@ -24,6 +25,7 @@ export function ChatInterface() {
     { role: 'model', content: "Hello! I'm your CamerDoc Health Assistant. How can I help you today?" }
   ]);
   const [input, setInput] = useState('');
+  const [lastWasEmergency, setLastWasEmergency] = useState(false);
   const [isPending, startTransition] = useTransition();
   const scrollRef = useRef<HTMLDivElement>(null);
   const userAvatar = PlaceHolderImages.find((img) => img.id === "avatar-1");
@@ -42,13 +44,23 @@ export function ChatInterface() {
 
     const userMessage = input.trim();
     setInput('');
+    setLastWasEmergency(false);
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
 
     startTransition(async () => {
       try {
-        const history = messages.slice(-10); // Send last 10 messages for context
+        const history = messages.slice(-10).map(m => ({ role: m.role, content: m.content }));
         const response = await sendMessageToAssistant(userData?.uid || 'anonymous', userMessage, history);
-        setMessages((prev) => [...prev, { role: 'model', content: response }]);
+        
+        setMessages((prev) => [...prev, { 
+          role: 'model', 
+          content: response.text,
+          isEmergency: response.isEmergency 
+        }]);
+
+        if (response.isEmergency) {
+          setLastWasEmergency(true);
+        }
       } catch (error) {
         setMessages((prev) => [...prev, { role: 'model', content: "I'm sorry, I encountered an error. Please try again." }]);
       }
@@ -58,17 +70,25 @@ export function ChatInterface() {
   return (
     <Card className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto shadow-xl border-primary/20">
       <CardHeader className="border-b bg-muted/30">
-        <div className="flex items-center gap-3">
-          <div className="bg-primary/10 p-2 rounded-full">
-            <Bot className="h-6 w-6 text-primary" />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-primary/10 p-2 rounded-full">
+              <Bot className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-xl">AI Health Assistant</CardTitle>
+              <CardDescription className="flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-primary" />
+                Powered by GenAI
+              </CardDescription>
+            </div>
           </div>
-          <div>
-            <CardTitle className="text-xl">AI Health Assistant</CardTitle>
-            <CardDescription className="flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-primary" />
-              Powered by GenAI
-            </CardDescription>
-          </div>
+          {lastWasEmergency && (
+            <div className="flex items-center gap-2 text-destructive animate-pulse">
+              <TriangleAlert className="h-5 w-5" />
+              <span className="text-sm font-bold hidden sm:inline">Emergency Alert</span>
+            </div>
+          )}
         </div>
       </CardHeader>
       
@@ -76,25 +96,38 @@ export function ChatInterface() {
         <ScrollArea ref={scrollRef} className="h-full p-4 md:p-6">
           <div className="space-y-6">
             {messages.map((msg, i) => (
-              <div key={i} className={cn("flex gap-3", msg.role === 'user' ? "flex-row-reverse" : "flex-row")}>
-                <Avatar className="h-8 w-8 mt-1 border">
-                  {msg.role === 'user' ? (
-                    <>
-                      {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User" />}
-                      <AvatarFallback><User className="h-4 w-4" /></AvatarFallback>
-                    </>
-                  ) : (
-                    <AvatarFallback className="bg-primary text-primary-foreground"><Bot className="h-4 w-4" /></AvatarFallback>
-                  )}
-                </Avatar>
-                <div className={cn(
-                  "max-w-[80%] rounded-2xl p-4 text-sm leading-relaxed shadow-sm",
-                  msg.role === 'user' 
-                    ? "bg-primary text-primary-foreground rounded-tr-none" 
-                    : "bg-muted rounded-tl-none"
-                )}>
-                  {msg.content}
+              <div key={i} className="space-y-2">
+                <div className={cn("flex gap-3", msg.role === 'user' ? "flex-row-reverse" : "flex-row")}>
+                  <Avatar className="h-8 w-8 mt-1 border">
+                    {msg.role === 'user' ? (
+                      <>
+                        {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User" />}
+                        <AvatarFallback><User className="h-4 w-4" /></AvatarFallback>
+                      </>
+                    ) : (
+                      <AvatarFallback className="bg-primary text-primary-foreground"><Bot className="h-4 w-4" /></AvatarFallback>
+                    )}
+                  </Avatar>
+                  <div className={cn(
+                    "max-w-[80%] rounded-2xl p-4 text-sm leading-relaxed shadow-sm",
+                    msg.role === 'user' 
+                      ? "bg-primary text-primary-foreground rounded-tr-none" 
+                      : msg.isEmergency ? "bg-destructive/10 border-destructive/20 border rounded-tl-none" : "bg-muted rounded-tl-none"
+                  )}>
+                    {msg.content}
+                  </div>
                 </div>
+                {msg.isEmergency && (
+                  <div className="flex justify-start pl-11">
+                    <Alert variant="destructive" className="max-w-[80%] bg-destructive/10">
+                      <PhoneCall className="h-4 w-4" />
+                      <AlertTitle className="text-xs font-bold uppercase tracking-wider">Urgent Action Required</AlertTitle>
+                      <AlertDescription className="text-xs font-semibold">
+                        These symptoms require immediate medical attention. Call emergency services now.
+                      </AlertDescription>
+                    </Alert>
+                  </div>
+                )}
               </div>
             ))}
             {isPending && (

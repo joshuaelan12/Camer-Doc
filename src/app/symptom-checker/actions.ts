@@ -1,4 +1,3 @@
-
 "use server";
 
 import { z } from "zod";
@@ -14,6 +13,7 @@ const symptomSchema = z.object({
 type AnalysisResult = {
   potentialCauses: string;
   recommendations: string;
+  isEmergency: boolean;
 };
 
 type FormState = {
@@ -48,10 +48,11 @@ export async function getSymptomAnalysis(
 
     // Log the check to Firestore
     await addDoc(collection(db, "symptomChecks"), {
-        userId: userId || null, // Store null if user is not logged in
+        userId: userId || null, 
         symptoms,
         potentialCauses: result.potentialCauses,
         recommendations: result.recommendations,
+        isEmergency: result.isEmergency,
         createdAt: serverTimestamp(),
     });
     

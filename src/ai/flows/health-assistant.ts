@@ -1,7 +1,6 @@
-
 'use server';
 /**
- * @fileOverview AI Health Assistant chat bot flow.
+ * @fileOverview AI Health Assistant chat bot flow with emergency detection.
  *
  * This flow provides a conversational AI assistant for patients to ask health-related questions.
  *
@@ -23,7 +22,10 @@ const HealthAssistantInputSchema = z.object({
 });
 export type HealthAssistantInput = z.infer<typeof HealthAssistantInputSchema>;
 
-const HealthAssistantOutputSchema = z.string().describe('The AI\'s response.');
+const HealthAssistantOutputSchema = z.object({
+  text: z.string().describe('The AI\'s response message.'),
+  isEmergency: z.boolean().describe('Whether the user\'s input indicates a potential medical emergency.'),
+});
 export type HealthAssistantOutput = z.infer<typeof HealthAssistantOutputSchema>;
 
 export async function healthAssistant(input: HealthAssistantInput): Promise<HealthAssistantOutput> {
@@ -38,17 +40,20 @@ const healthAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     try {
-      const { text } = await ai.generate({
+      const { output } = await ai.generate({
+        model: 'googleai/gemini-1.5-flash',
         system: `You are the CamerDoc AI Health Assistant. 
         Your goal is to provide helpful, professional, and empathetic health information.
+        
+        CRITICAL EMERGENCY DETECTION:
+        If the user describes signs of a heart attack, stroke, severe breathing difficulty, severe bleeding, or allergic shock, you MUST set isEmergency to true.
         
         Guidelines:
         1. Provide general health and wellness advice.
         2. Explain medical terms in simple language.
-        3. Guide users on how to use the CamerDoc platform (booking appointments, checking symptoms, etc.).
-        4. ALWAYS include a disclaimer if the query is medical, stating that you are an AI and not a doctor.
-        5. Encourage the user to book a consultation with a certified doctor on our platform for any serious concerns.
-        6. Be concise but informative.`,
+        3. ALWAYS include a disclaimer if the query is medical.
+        4. Encourage the user to book a consultation for serious concerns.
+        5. Be concise but informative.`,
         messages: [
           ...(input.history || []).map((m) => ({
             role: m.role,
@@ -56,9 +61,12 @@ const healthAssistantFlow = ai.defineFlow(
           })),
           { role: 'user', content: [{ text: input.message }] },
         ],
+        output: {
+          schema: HealthAssistantOutputSchema
+        }
       });
 
-      return text || "I'm sorry, I couldn't process that request.";
+      return output || { text: "I'm sorry, I couldn't process that request.", isEmergency: false };
     } catch (error) {
       console.error("Genkit Generate Error:", error);
       throw new Error("The AI assistant is currently unavailable. Please try again later.");

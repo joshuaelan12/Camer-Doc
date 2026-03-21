@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useActionState } from "react";
@@ -7,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Lightbulb, Loader2, ServerCrash, Sparkles, TriangleAlert } from "lucide-react";
+import { Lightbulb, Loader2, ServerCrash, Sparkles, TriangleAlert, PhoneCall } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 type FormState = {
@@ -16,6 +15,7 @@ type FormState = {
   analysis?: {
     potentialCauses: string;
     recommendations: string;
+    isEmergency: boolean;
   } | null;
 };
 
@@ -49,7 +49,7 @@ export function SymptomCheckerForm({ getSymptomAnalysis }: { getSymptomAnalysis:
   const { user } = useAuth();
 
   return (
-    <Card>
+    <Card className="shadow-lg">
       <CardHeader>
         <CardTitle className="font-headline text-2xl">AI Symptom Checker</CardTitle>
         <CardDescription>
@@ -89,22 +89,34 @@ export function SymptomCheckerForm({ getSymptomAnalysis }: { getSymptomAnalysis:
         
         {state.analysis && (
           <div className="mt-6 space-y-6">
-            <Card>
-              <CardHeader className="flex flex-row items-center gap-2">
+            {state.analysis.isEmergency && (
+              <Alert variant="destructive" className="border-2 animate-pulse bg-destructive/10">
+                <PhoneCall className="h-5 w-5" />
+                <AlertTitle className="text-lg font-bold">EMERGENCY DETECTED</AlertTitle>
+                <AlertDescription className="text-base">
+                  The symptoms you described may indicate a serious medical condition. 
+                  <strong> Please call your local emergency number (e.g., 112, 911) or go to the nearest emergency room immediately.</strong>
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <Card className="border-primary/20">
+              <CardHeader className="flex flex-row items-center gap-2 pb-2">
                 <Lightbulb className="w-6 h-6 text-primary" />
                 <CardTitle className="font-headline text-xl">Potential Causes</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground whitespace-pre-line">{state.analysis.potentialCauses}</p>
+                <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{state.analysis.potentialCauses}</p>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center gap-2">
+
+            <Card className="border-primary/20">
+              <CardHeader className="flex flex-row items-center gap-2 pb-2">
                 <Sparkles className="w-6 h-6 text-primary" />
                 <CardTitle className="font-headline text-xl">Recommendations</CardTitle>
               </CardHeader>
               <CardContent>
-                 <p className="text-muted-foreground whitespace-pre-line">{state.analysis.recommendations}</p>
+                 <p className="text-muted-foreground whitespace-pre-line leading-relaxed">{state.analysis.recommendations}</p>
               </CardContent>
             </Card>
           </div>
