@@ -35,6 +35,84 @@
       "description": "Avatar of a third user",
       "imageUrl": "https://picsum.photos/seed/avatar3/100/100",
       "imageHint": "man portrait"
+    },
+    {
+      "id": "doctor-2",
+      "description": "A male cardiologist doctor in a white coat",
+      "imageUrl": "https://picsum.photos/seed/docman/400/400",
+      "imageHint": "male doctor"
+    },
+    {
+      "id": "doctor-3",
+      "description": "A pediatrician doctor with a warm smile",
+      "imageUrl": "https://picsum.photos/seed/docpeds/400/400",
+      "imageHint": "doctor pediatrician"
+    },
+    {
+      "id": "features-bg",
+      "description": "Modern medical technology and digital health",
+      "imageUrl": "https://picsum.photos/seed/medtech/1200/800",
+      "imageHint": "medical technology"
+    },
+    {
+      "id": "testimonial-bg",
+      "description": "Happy healthy patients smiling",
+      "imageUrl": "https://picsum.photos/seed/wellness/1200/600",
+      "imageHint": "healthy people"
+    },
+    {
+      "id": "ai-symptom-screen",
+      "description": "Mobile showing AI symptom analysis results",
+      "imageUrl": "https://picsum.photos/seed/aisymptom/600/400",
+      "imageHint": "mobile health app"
+    },
+    {
+      "id": "ai-chatbot-screen",
+      "description": "Chat interface with AI health assistant",
+      "imageUrl": "https://picsum.photos/seed/aichat/600/400",
+      "imageHint": "chat interface"
+    },
+    {
+      "id": "ai-prescription-screen",
+      "description": "Prescription with AI interpretation overlay",
+      "imageUrl": "https://picsum.photos/seed/aiprescription/600/400",
+      "imageHint": "prescription document"
+    },
+    {
+      "id": "provider-hero",
+      "description": "Professional doctor in a clinic setting",
+      "imageUrl": "https://picsum.photos/seed/providerhero/800/600",
+      "imageHint": "professional doctor clinic"
+    },
+    {
+      "id": "news-article-1",
+      "description": "Health nutrition article banner",
+      "imageUrl": "https://picsum.photos/seed/newshealth1/800/500",
+      "imageHint": "healthy food nutrition"
+    },
+    {
+      "id": "news-article-2",
+      "description": "Mental health article banner",
+      "imageUrl": "https://picsum.photos/seed/newshealth2/800/500",
+      "imageHint": "mental health wellness"
+    },
+    {
+      "id": "news-article-3",
+      "description": "Children's health article banner",
+      "imageUrl": "https://picsum.photos/seed/newshealth3/800/500",
+      "imageHint": "child health vaccine"
+    },
+    {
+      "id": "rural-cameroon",
+      "description": "Rural Cameroonian landscape",
+      "imageUrl": "https://picsum.photos/seed/ruralcam/1200/500",
+      "imageHint": "rural village landscape"
+    },
+    {
+      "id": "emergency-bg",
+      "description": "Emergency medical response scene",
+      "imageUrl": "https://picsum.photos/seed/emergency/1200/600",
+      "imageHint": "emergency medical"
     }
   ]
 }
