@@ -12,14 +12,14 @@ export async function sendMessageToAssistant(userId: string, message: string, hi
   try {
     const response = await healthAssistant({ message, history });
 
-    // Log the interaction for the user's history
-    await addDoc(collection(db, "aiAssistantLogs"), {
+    // Log non-blocking — don't let a DB error break the AI response
+    addDoc(collection(db, "aiAssistantLogs"), {
       userId,
       userMessage: message,
       aiResponse: response.text,
       isEmergency: response.isEmergency,
       createdAt: serverTimestamp(),
-    });
+    }).catch((err) => console.warn("Firestore log failed (non-critical):", err));
 
     return response;
   } catch (error) {

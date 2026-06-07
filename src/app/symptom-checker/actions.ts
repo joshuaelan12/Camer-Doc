@@ -46,16 +46,16 @@ export async function getSymptomAnalysis(
 
     const { userId, symptoms } = validatedFields.data;
 
-    // Log the check to Firestore
-    await addDoc(collection(db, "symptomChecks"), {
-        userId: userId || null, 
+    // Log to Firestore non-blocking — don't let a DB error break the AI result
+    addDoc(collection(db, "symptomChecks"), {
+        userId: userId || null,
         symptoms,
         potentialCauses: result.potentialCauses,
         recommendations: result.recommendations,
         isEmergency: result.isEmergency,
         createdAt: serverTimestamp(),
-    });
-    
+    }).catch((err) => console.warn("Firestore log failed (non-critical):", err));
+
     return {
       success: true,
       message: "Analysis successful.",

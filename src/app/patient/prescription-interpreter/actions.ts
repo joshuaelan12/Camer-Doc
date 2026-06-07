@@ -52,14 +52,14 @@ export async function interpretPrescriptionAction(
       rawText,
     });
 
-    // Save to Firestore
-    await addDoc(collection(db, "prescriptionInterpretations"), {
+    // Save non-blocking — don't let a DB error break the AI result
+    addDoc(collection(db, "prescriptionInterpretations"), {
       userId,
       rawText: rawText || null,
       medications: result.medications,
       summary: result.summary,
       createdAt: serverTimestamp(),
-    });
+    }).catch((err) => console.warn("Firestore log failed (non-critical):", err));
 
     return {
       success: true,

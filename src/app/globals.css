@@ -6,6 +6,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* ── Hero entrance animations ── */
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-hero-1 { animation: hero-fade-up 0.7s ease both; }
+.animate-hero-2 { animation: hero-fade-up 0.7s ease 0.15s both; }
+.animate-hero-3 { animation: hero-fade-up 0.7s ease 0.30s both; }
+.animate-hero-4 { animation: hero-fade-up 0.7s ease 0.45s both; }
+.animate-hero-5 { animation: hero-fade-up 0.7s ease 0.60s both; }
+
 @layer base {
   :root {
     --background: 210 20% 98%;

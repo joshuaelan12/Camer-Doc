@@ -1,69 +1,69 @@
-
 'use server';
-/**
- * @fileOverview This file defines a Genkit flow for an AI-powered prescription interpreter.
- *
- * The flow takes a photo data URI or raw text and returns a structured interpretation of the prescription.
- *
- * @file         src/ai/flows/interpret-prescription.ts
- * @exports    interpretPrescription - The function to run the AI prescription interpreter flow.
- * @exports    InterpretPrescriptionInput - The input type for the interpretPrescription function.
- * @exports    InterpretPrescriptionOutput - The return type for the interpretPrescription function.
- */
 
-import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { openRouterChat, extractJson, type ChatMessage } from '@/ai/openrouter';
 
 const InterpretPrescriptionInputSchema = z.object({
-  photoDataUri: z
-    .string()
-    .optional()
-    .describe(
-      "A photo of a prescription, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-  rawText: z.string().optional().describe('Manually entered text from the prescription.'),
+  photoDataUri: z.string().optional(),
+  rawText: z.string().optional(),
 });
 export type InterpretPrescriptionInput = z.infer<typeof InterpretPrescriptionInputSchema>;
 
 const InterpretPrescriptionOutputSchema = z.object({
   medications: z.array(z.object({
-    name: z.string().describe('The name of the medication.'),
-    dosage: z.string().describe('The dosage amount (e.g., 500mg).'),
-    frequency: z.string().describe('How often to take the medication.'),
-    instructions: z.string().describe('Any special instructions (e.g., after meals).'),
-  })).describe('A list of medications found in the prescription.'),
-  summary: z.string().describe('A simple, patient-friendly summary of the prescription.'),
+    name: z.string(),
+    dosage: z.string(),
+    frequency: z.string(),
+    instructions: z.string(),
+  })),
+  summary: z.string(),
 });
 export type InterpretPrescriptionOutput = z.infer<typeof InterpretPrescriptionOutputSchema>;
 
-export async function interpretPrescription(input: InterpretPrescriptionInput): Promise<InterpretPrescriptionOutput> {
-  return interpretPrescriptionFlow(input);
+const SYSTEM_PROMPT = `You are a pharmacist assistant for CamerDoc, helping patients in Cameroon understand their prescriptions. Given prescription text, extract each medication and explain it clearly in plain language.
+
+Respond ONLY with a JSON object in this exact format (no markdown code fences, no extra text):
+{
+  "medications": [
+    {
+      "name": "<medication name and generic name if applicable>",
+      "dosage": "<dose per administration>",
+      "frequency": "<how often to take it>",
+      "instructions": "<how to take it, food requirements, warnings>"
+    }
+  ],
+  "summary": "<2-3 sentence plain-language summary of the prescription and its purpose>"
 }
 
-const prompt = ai.definePrompt({
-  name: 'interpretPrescriptionPrompt',
-  input: { schema: InterpretPrescriptionInputSchema },
-  output: { schema: InterpretPrescriptionOutputSchema },
-  prompt: `You are a medical assistant AI specializing in interpreting prescriptions. 
-Analyze the following input and extract details about the medications.
+Always end the summary with: "⚠️ This is an AI interpretation — please confirm with your pharmacist or doctor before taking any medication."`;
 
-If an image is provided, use OCR to read it. If text is provided, use that.
+export async function interpretPrescription(input: InterpretPrescriptionInput): Promise<InterpretPrescriptionOutput> {
+  const prescriptionText = input.rawText?.trim();
 
-{{#if photoDataUri}}Photo: {{media url=photoDataUri}}{{/if}}
-{{#if rawText}}Raw Text: {{{rawText}}}{{/if}}
-
-Provide a structured list of medications and a patient-friendly summary explaining what they are for in simple terms. 
-Always include a disclaimer that this is an AI interpretation and the patient should consult a pharmacist.`,
-});
-
-const interpretPrescriptionFlow = ai.defineFlow(
-  {
-    name: 'interpretPrescriptionFlow',
-    inputSchema: InterpretPrescriptionInputSchema,
-    outputSchema: InterpretPrescriptionOutputSchema,
-  },
-  async input => {
-    const { output } = await prompt(input);
-    return output!;
+  if (!prescriptionText) {
+    return {
+      medications: [],
+      summary: 'No prescription text was provided. Please enter the prescription text to receive an interpretation.',
+    };
   }
-);
+
+  const messages: ChatMessage[] = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: `Prescription text:\n${prescriptionText}` },
+  ];
+
+  const raw = await openRouterChat(messages);
+
+  try {
+    const parsed = JSON.parse(extractJson(raw)) as InterpretPrescriptionOutput;
+    return {
+      medications: Array.isArray(parsed.medications) ? parsed.medications : [],
+      summary: parsed.summary ?? '',
+    };
+  } catch {
+    return {
+      medications: [],
+      summary: raw,
+    };
+  }
+}
