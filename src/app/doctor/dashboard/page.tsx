@@ -99,11 +99,18 @@ export default function DoctorDashboardPage() {
         </Alert>
       )}
       {isRejected && (
-         <Alert variant="destructive" className="mb-4">
+        <Alert variant="destructive" className="mb-4">
           <XCircle className="h-4 w-4" />
           <AlertTitle>Verification Rejected</AlertTitle>
           <AlertDescription>
-            Unfortunately, your verification was not approved. Please contact support for more information.
+            <p>Unfortunately, your verification was not approved.</p>
+            {userData?.rejectionReason && (
+              <p className="mt-2 font-medium">Reason: {userData.rejectionReason}</p>
+            )}
+            <p className="mt-1 text-sm opacity-80">
+              If you believe this is an error, please contact{" "}
+              <a href="mailto:support@camerdoc.cm" className="underline">support@camerdoc.cm</a>.
+            </p>
           </AlertDescription>
         </Alert>
       )}

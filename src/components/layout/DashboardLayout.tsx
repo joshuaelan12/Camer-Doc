@@ -29,7 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "@/components/icons/Logo";
 import type { NavItem } from "@/types";
 import { cn } from "@/lib/utils";
-import { LogOut, Settings, User } from "lucide-react";
+import { Download, LogOut, Settings, Smartphone, User } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -88,6 +88,23 @@ export default function DashboardLayout({
             ))}
           </SidebarMenu>
         </SidebarContent>
+        {/* Download App card */}
+        <div className="px-3 pb-3">
+          <a
+            href="/camerdoc.apk"
+            download="camerdoc.apk"
+            className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors group cursor-pointer border border-primary/20"
+          >
+            <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
+              <Smartphone className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+              <p className="text-sm font-semibold leading-none mb-0.5">Get the App</p>
+              <p className="text-xs text-muted-foreground">Download for Android</p>
+            </div>
+            <Download className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 group-data-[collapsible=icon]:hidden" />
+          </a>
+        </div>
         <SidebarFooter>
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -126,8 +143,14 @@ export default function DashboardLayout({
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center justify-between p-4 border-b">
-           <SidebarTrigger />
-           <h1 className="font-headline text-xl font-bold capitalize">{pathname.split("/").pop()?.replace('-', ' ')}</h1>
+          <SidebarTrigger />
+          <h1 className="font-headline text-xl font-bold capitalize">{pathname.split("/").pop()?.replace('-', ' ')}</h1>
+          <Button asChild size="sm" variant="outline" className="gap-2 text-primary border-primary hover:bg-primary hover:text-white">
+            <a href="/camerdoc.apk" download="camerdoc.apk">
+              <Smartphone className="h-4 w-4" />
+              <span className="hidden sm:inline">Download App</span>
+            </a>
+          </Button>
         </header>
         <main className="flex-1 p-4 md:p-6 bg-secondary/50">
           {children}

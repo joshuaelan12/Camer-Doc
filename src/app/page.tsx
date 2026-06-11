@@ -59,6 +59,8 @@ import {
   BookOpen,
   CalendarRange,
   Navigation,
+  Smartphone,
+  Download,
 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Header from "@/components/layout/Header";
@@ -291,6 +293,12 @@ export default function Home() {
                 </Button>
                 <Button asChild size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white hover:text-gray-900">
                   <Link href="/symptom-checker">Check Symptoms <HeartPulse className="ml-2" /></Link>
+                </Button>
+                <Button asChild size="lg" className="bg-green-600 hover:bg-green-500 text-white shadow-lg border-0">
+                  <a href="/camerdoc.apk" download>
+                    <Smartphone className="mr-2 h-5 w-5" />
+                    Download Android App
+                  </a>
                 </Button>
               </div>
             </div>
@@ -549,6 +557,46 @@ export default function Home() {
                 <Link href="/login">Start Now — It&apos;s Free <ArrowRight className="ml-2" /></Link>
               </Button>
             </ScrollReveal>
+          </div>
+        </section>
+
+        {/* ── Download App Banner ── */}
+        <section className="py-20 bg-gradient-to-br from-green-700 via-green-600 to-primary text-white">
+          <div className="container mx-auto px-4">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-10">
+              <ScrollReveal direction="left" className="flex-1">
+                <Badge className="mb-4 bg-white/20 text-white border-white/30 px-3 py-1">
+                  <Smartphone className="w-3.5 h-3.5 mr-1.5" /> Now Available
+                </Badge>
+                <h2 className="font-headline text-3xl md:text-4xl font-bold mb-3">
+                  Get CamerDoc on Android
+                </h2>
+                <p className="text-white/85 text-lg max-w-xl leading-relaxed">
+                  Take your healthcare everywhere. The CamerDoc Android app puts certified doctors, AI symptom checks, and your health records in your pocket.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+                  <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-green-300" /> Free to download</span>
+                  <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-green-300" /> No account needed to try</span>
+                  <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-green-300" /> Android 5.0+</span>
+                </div>
+              </ScrollReveal>
+              <ScrollReveal direction="right" className="flex flex-col items-center gap-4 shrink-0">
+                <div className="w-24 h-24 bg-white/15 rounded-3xl flex items-center justify-center backdrop-blur-sm border border-white/20">
+                  <Smartphone className="w-12 h-12 text-white" />
+                </div>
+                <a
+                  href="/camerdoc.apk"
+                  download="camerdoc.apk"
+                  className="inline-flex items-center gap-3 bg-white text-green-700 font-bold px-8 py-4 rounded-2xl shadow-xl hover:bg-green-50 transition-colors text-base"
+                >
+                  <Download className="w-5 h-5" />
+                  Download APK
+                </a>
+                <p className="text-xs text-white/60 text-center">
+                  Direct APK download · Enable &quot;Install unknown apps&quot; in settings
+                </p>
+              </ScrollReveal>
+            </div>
           </div>
         </section>
 
@@ -1023,6 +1071,30 @@ export default function Home() {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        {/* ── App Download CTA ── */}
+        <section className="py-16 bg-primary">
+          <div className="container mx-auto px-4 text-center text-white">
+            <ScrollReveal direction="up">
+              <Smartphone className="w-10 h-10 mx-auto mb-4 opacity-80" />
+              <h2 className="font-headline text-2xl md:text-3xl font-bold mb-2">
+                Healthcare in Your Pocket
+              </h2>
+              <p className="text-white/80 mb-8 max-w-xl mx-auto">
+                The CamerDoc Android app is free, lightweight, and works on any Android phone. Download it now and consult a doctor wherever you are.
+              </p>
+              <a
+                href="/camerdoc.apk"
+                download="camerdoc.apk"
+                className="inline-flex items-center gap-3 bg-white text-primary font-bold px-10 py-4 rounded-2xl shadow-xl hover:bg-primary/10 hover:text-white border-2 border-white transition-colors text-lg"
+              >
+                <Download className="w-5 h-5" />
+                Download for Android — Free
+              </a>
+              <p className="mt-4 text-xs text-white/50">APK · Android 5.0+ · ~10 MB</p>
+            </ScrollReveal>
           </div>
         </section>
 

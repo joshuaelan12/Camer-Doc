@@ -21,6 +21,7 @@ interface UserData {
   role: "patient" | "doctor" | "admin";
   createdAt: Date;
   verificationStatus?: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

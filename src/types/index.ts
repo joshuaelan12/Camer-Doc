@@ -15,15 +15,27 @@ export interface UserData {
   fullName: string;
   email: string;
   role: "patient" | "doctor" | "admin";
-  createdAt: any; // Allow for serverTimestamp
+  createdAt: any;
+  phone?: string;
+  gender?: string;
   // Doctor specific
   specialization?: string;
   hospitalAffiliation?: string;
   verificationStatus?: 'pending' | 'approved' | 'rejected';
-  phone?: string;
+  rejectionReason?: string;
+  medicalLicenseNumber?: string;
+  licensingBody?: string;
+  licenseExpiryDate?: string;
+  medicalSchool?: string;
+  degree?: string;
+  graduationYear?: number;
+  yearsOfExperience?: number;
+  practiceCity?: string;
+  consultationLanguages?: string[];
+  consultationTypes?: string[];
+  licenseDocumentUrl?: string;
   // Patient specific
-  dateOfBirth?: any; // Allow for serverTimestamp
-  gender?: string;
+  dateOfBirth?: any;
   location?: string;
 }
 
@@ -52,4 +64,4 @@ export interface Availability {
     date: Timestamp;
     timeSlots: { startTime: string; endTime: string }[];
 }
-    
+
